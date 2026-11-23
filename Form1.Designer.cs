@@ -177,6 +177,7 @@
             textBox_q.Name = "textBox_q";
             textBox_q.Size = new Size(125, 34);
             textBox_q.TabIndex = 5;
+            textBox_q.TextChanged += textBox_q_TextChanged;
             // 
             // label4
             // 
@@ -195,6 +196,7 @@
             textBox_r.Name = "textBox_r";
             textBox_r.Size = new Size(125, 34);
             textBox_r.TabIndex = 3;
+            textBox_r.TextChanged += textBox_r_TextChanged;
             // 
             // label3
             // 
@@ -213,6 +215,7 @@
             textBox_h.Name = "textBox_h";
             textBox_h.Size = new Size(125, 34);
             textBox_h.TabIndex = 1;
+            textBox_h.TextChanged += textBox_h_TextChanged;
             // 
             // label2
             // 

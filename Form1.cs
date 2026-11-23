@@ -5,7 +5,21 @@ namespace Distribution_electrostatic_potential
         public Form1()
         {
             InitializeComponent();
+            //отписываемся от обработчиков, чтобы проставить параметры,
+            //иначе она сработают до того, как все параметры по умолчанию успеем выставить
+            textBox_h.TextChanged-=textBox_h_TextChanged;
+            textBox_r.TextChanged -= textBox_r_TextChanged;
+            textBox_q.TextChanged -= textBox_q_TextChanged;
+            //параметры по умолчанию
+            textBox_h.Text="0,2";
+            textBox_r.Text = "0,05";
+            textBox_q.Text = "10";
+            trackBar_depth.Value = 0;
             trackBar_depth_Scroll(null, null);
+            //подписываемся на обработчики снова
+            textBox_h.TextChanged += textBox_h_TextChanged;
+            textBox_r.TextChanged += textBox_r_TextChanged;
+            textBox_q.TextChanged += textBox_q_TextChanged;
         }
 
         //обработчик сработает при первом запуске формы - нужен для отображения примечания
@@ -20,7 +34,7 @@ namespace Distribution_electrostatic_potential
         private void trackBar_depth_Scroll(object sender, EventArgs e)
         {
             label_persantage.Text = trackBar_depth.Value.ToString() + "%";
-            pictureBox_system.Invalidate();
+            Recalculate();
         }
 
         private void pictureBox_system_Paint(object sender, PaintEventArgs e)
@@ -28,13 +42,38 @@ namespace Distribution_electrostatic_potential
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Color.Silver);
-            DrawRepository.DrawSystem(g,trackBar_depth.Value/100f,pictureBox_system.Width, pictureBox_system.Height);
+            DrawRepository.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
         }
 
         private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.Clear(Color.Silver);
+        }
+        private void Recalculate()
+        {
+            //пересчитай и отрисуй новые картинки
+            MathRepository.Culculation(Convert.ToDouble(textBox_h.Text),
+                Convert.ToDouble(textBox_r.Text),
+                Convert.ToDouble(textBox_q.Text),
+                trackBar_depth.Value/100f);
+            pictureBox_system.Invalidate();
+            pictureBox_equipotential_lines.Invalidate();
+        }
+
+        private void textBox_h_TextChanged(object sender, EventArgs e)
+        {
+            Recalculate();
+        }
+
+        private void textBox_r_TextChanged(object sender, EventArgs e)
+        {
+            Recalculate();
+        }
+
+        private void textBox_q_TextChanged(object sender, EventArgs e)
+        {
+            Recalculate();
         }
     }
 }

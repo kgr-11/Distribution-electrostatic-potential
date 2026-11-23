@@ -8,7 +8,7 @@ namespace Distribution_electrostatic_potential
 {
     public static class DrawRepository
     {
-        public static void DrawSystem(Graphics graphics,float fractionInKernel, int widthControll, int heightControll)
+        public static void DrawSystem(Graphics graphics,float fractionKernelInCup, int widthControll, int heightControll)
         {
             //размеры стакана
             float widthCup = widthControll * 0.7f;
@@ -20,7 +20,7 @@ namespace Distribution_electrostatic_potential
 
             //рисуем стержень относительно центра верха стакана
             graphics.TranslateTransform(widthCup*0.5f, 0);
-            DrawKernel(graphics,heightCup, fractionInKernel);
+            DrawKernel(graphics,heightCup, fractionKernelInCup);
 
             //рисуем элемент "Земля"
             //СК вниз посередине основания стакана
@@ -64,15 +64,15 @@ namespace Distribution_electrostatic_potential
                 graphics.DrawLine(penForGND, 0, 0, sizeElements*0.6f, 0);
             }
         }
-        private static void DrawKernel(Graphics graphics, float lenKernel, float fractionInKernel)
+        private static void DrawKernel(Graphics graphics, float lenKernel, float fractionKernelInCup)
         {
             //стержень будет рисоваться из двух половин - одна над стаканом, другая в стакане
             using (Pen penForKernel = new Pen(Color.Red, 3.0f))
             {
                 // 1. рисуем половинку над стержнем
-                graphics.DrawLine(penForKernel, 0, 0, 0, -lenKernel * (1 - fractionInKernel));
+                graphics.DrawLine(penForKernel, 0, 0, 0, -lenKernel * (1 - fractionKernelInCup));
                 // 2. рисуем половинку в стакане
-                graphics.DrawLine(penForKernel, 0, 0, 0, lenKernel * fractionInKernel);
+                graphics.DrawLine(penForKernel, 0, 0, 0, lenKernel * fractionKernelInCup);
             }
            
         }
