@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Distribution_electrostatic_potential
 {
-    public static class DrawRepository
+    public static class DrawRepositoryForSystem
     {
         public static void DrawSystem(Graphics graphics,float fractionKernelInCup, int widthControll, int heightControll)
         {
@@ -33,7 +33,7 @@ namespace Distribution_electrostatic_potential
         private static void DrawCup(Graphics graphics, float widthCup, float heightCup)
         {
             //отрисовка относительно левого угла
-            using (Pen penForCup = new Pen(Color.FromArgb(255, 93, 92, 91), 3.0f))
+            using (Pen penForCup = new Pen(Color.DarkBlue, 3.0f))
             {
                 //отрисовка стакана
                 //левая стенка
@@ -47,7 +47,7 @@ namespace Distribution_electrostatic_potential
         private static void DrawGND(Graphics graphics, float sizeElements)
         {
             //отрисовка относительно провода элемента
-            using (Pen penForGND = new Pen(Color.Black, 2.0f))
+            using (Pen penForGND = new Pen(Color.Brown, 2.0f))
             {
                 //отрисовка земли
                 // 1. отрисовка провода

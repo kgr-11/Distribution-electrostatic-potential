@@ -12,7 +12,7 @@ namespace Distribution_electrostatic_potential
             textBox_q.TextChanged -= textBox_q_TextChanged;
             //параметры по умолчанию
             textBox_h.Text="0,2";
-            textBox_r.Text = "0,05";
+            textBox_r.Text = "5";
             textBox_q.Text = "10";
             trackBar_depth.Value = 0;
             trackBar_depth_Scroll(null, null);
@@ -41,14 +41,20 @@ namespace Distribution_electrostatic_potential
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            g.Clear(Color.Silver);
-            DrawRepository.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
+            g.Clear(Color.White);
+            DrawRepositoryForSystem.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
         }
 
         private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.Clear(Color.Silver);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.Clear(Color.White);
+            float D = pictureBox_equipotential_lines.Width;
+            float R = D / 2;
+            g.TranslateTransform(R * 0.05f, R * 0.05f);
+            DrawRepositoryForEquipotentialLines.DrawGrid(g,R*0.95f,Convert.ToSingle(textBox_r.Text));
+            g.ResetTransform();
         }
         private void Recalculate()
         {
