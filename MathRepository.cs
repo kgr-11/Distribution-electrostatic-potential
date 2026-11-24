@@ -11,16 +11,29 @@ namespace Distribution_electrostatic_potential
         static double Eps_0 = 0;
         static int countStep_z = 100;
         static int countStep_r=100;
+        static double[,] potentialsOfLayer;//распределение потенциалов по слоям стакана
         public static void Culculation(double H, double R, double Q,double fractionKernelInCup)
         {
             // 1. этап -  поиск матрицы кф-тов и вектора правой части
             
             Search_Coefficients_SLAE(H,R,Q,fractionKernelInCup, out double[,]A,out double[] b);
-            
 
-            //решение СЛАУ
+            // 2. решение СЛАУ
 
+            var solution = Search_potentials(A, b); 
 
+            // 3. распределение потенциалов по слоям из solution
+            potentialsOfLayer = new double[countStep_z, countStep_r];
+            for (int k = 0, i = 0, j = 0; k <solution.Length; k++)
+            {
+                potentialsOfLayer[i,j]=solution[k];
+                j++;
+                if (j == countStep_r)
+                {
+                    j = 0;
+                    i++;
+                }
+            }
         }
         static void Search_Coefficients_SLAE(double H, double R, double Q, double fractionKernelInCup, out double[,] A, out double[] b)
         {
@@ -97,6 +110,62 @@ namespace Distribution_electrostatic_potential
                     i++;
                 }
             }
+        }
+        static double[] Search_potentials(double[,] A, double[] b)
+        {
+            // ошибка точности
+            double Eps = 1e-6;
+            // Метод сеточной релаксации - метод Якоби
+
+            // 1. Задаем начальное приближение потенциалов на нулевом шаге
+            double[]potentials=new double[b.Length];// пусть все эл-ты будут нулевые при начальном приближении
+
+            // считаем норму правых частей
+            double norm_b = 0;
+            for (int i = 0; i < b.Length; i++)
+            {
+                norm_b += b[i] * b[i];
+            }
+            norm_b = Math.Sqrt(norm_b);
+            
+            // 2. запускаем итерационный процесс
+            while (true)
+            {
+                //вычисляем невязки
+                double[]r=new double[b.Length];
+                for (int i = 0; i < r.Length; i++)
+                {
+                    double err = b[i];
+                    double val = A[i, i] * potentials[i];
+                    for (int k = i + 1; k < r.Length; k++)
+                    {
+                        val += A[k, k] * potentials[k];
+                    }
+                    err -= val;
+                    r[i] = err;
+                }
+
+                //вычисляем норму невязки
+                double norm_r = 0;
+                for (int i = 0; i < r.Length; i++)
+                {
+                    norm_r += r[i] * r[i];
+                }
+                norm_r = Math.Sqrt(norm_r);
+
+                //проверяем приближение на ошибку
+                if (norm_r / norm_b < Eps)//если достигли определенного значения ошибки - прерываем процесс
+                {
+                    break;
+                }
+
+                //делаем приближение
+                for (int i = 0; i < potentials.Length; i++)
+                {
+                    potentials[i] = potentials[i] + r[i] / A[i, i];
+                }
+            }
+            return potentials;
         }
     }
 }
