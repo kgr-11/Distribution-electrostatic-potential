@@ -15,7 +15,7 @@ namespace Distribution_electrostatic_potential
         }
         public static void DrawGrid(Graphics graphics, float R_systemInWorld, float Radius_system)
         {
-            // R_systemInWorld/2  - Radius_system
+            // R_systemInWorld  - Radius_system
             using (Font font = new Font("Times New Roman", 10, FontStyle.Bold))
             using (Font fontForR = new Font("Times New Roman", 6, FontStyle.Bold))
             using (SolidBrush brushForText=new SolidBrush(Color.Black))
@@ -66,7 +66,27 @@ namespace Distribution_electrostatic_potential
                     graphics.FillEllipse(brush, -R_source, -R_source, 2 * R_source, 2 * R_source);
                 }
             }
-
+        }
+        public static void DrawIsoLine(Graphics graphics, float R_systemInWorld, float Radius_system, double[] potential)
+        {
+            double fi_max = potential.Max();
+            double fi_min = potential.Min();
+            // R_systemInWorld  - Radius_system
+           
+            //отрисовка радиусов
+            for (int i = potential.Length-1; i>=0; i--)
+            {
+                //нашли реальный радиус
+                float currentR_real = Radius_system / (potential.Length - 1) * i;
+                //перевели в мировой
+                float currentR_world = RealRadiusInWorld(R_systemInWorld, Radius_system, currentR_real);
+                double t = (potential[i] - fi_min) / (fi_max - fi_min);
+                using (SolidBrush brush = new SolidBrush(Color.FromArgb(255, (int)(255 * t), 0, (int)(255 * (1 - t)))))
+                {
+                    //отрисовка
+                    graphics.FillEllipse(brush, R_systemInWorld - currentR_world, R_systemInWorld - currentR_world, 2 * currentR_world, 2 * currentR_world);
+                }
+            }
         }
     }
 }

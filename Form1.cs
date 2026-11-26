@@ -2,39 +2,27 @@ namespace Distribution_electrostatic_potential
 {
     public partial class Form1 : Form
     {
+        bool IsPaintPowerLines;
         public Form1()
         {
             InitializeComponent();
-            //отписываемся от обработчиков, чтобы проставить параметры,
-            //иначе она сработают до того, как все параметры по умолчанию успеем выставить
-            textBox_h.TextChanged-=textBox_h_TextChanged;
-            textBox_r.TextChanged -= textBox_r_TextChanged;
-            textBox_q.TextChanged -= textBox_q_TextChanged;
             //параметры по умолчанию
-            textBox_h.Text="0,2";
-            textBox_r.Text = "5";
-            textBox_q.Text = "10";
-            trackBar_depth.Value = 0;
+            textBox_h.Text = "2,0";
+            textBox_r.Text = "1,0";
+            textBox_q.Text = "1,0";
+            textBox_n_z.Text = "300";
+            textBox_n_r.Text = "50";
+            trackBar_depth.Value = 50;
+            trackBar_edit_depth_z.Value = 15;
+            IsPaintPowerLines = false;
             trackBar_depth_Scroll(null, null);
-            //подписываемся на обработчики снова
-            textBox_h.TextChanged += textBox_h_TextChanged;
-            textBox_r.TextChanged += textBox_r_TextChanged;
-            textBox_q.TextChanged += textBox_q_TextChanged;
+            trackBar_edit_depth_z_Scroll(null, null);
         }
-
-        //обработчик сработает при первом запуске формы - нужен для отображения примечания
-        private void Form1_Shown(object sender, EventArgs e)
-        {
-            MessageBox.Show("Система будет автоматически изменятся при изменении любого её параметра!\n" +
-                "Изначально используются параметры по умолчанию.", "Примечание!", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            this.Focus();
-
-        }
-
         private void trackBar_depth_Scroll(object sender, EventArgs e)
         {
             label_persantage.Text = trackBar_depth.Value.ToString() + "%";
-            Recalculate();
+            IsPaintPowerLines = false;
+            pictureBox_system.Invalidate();
         }
 
         private void pictureBox_system_Paint(object sender, PaintEventArgs e)
@@ -43,6 +31,10 @@ namespace Distribution_electrostatic_potential
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Color.White);
             DrawRepositoryForSystem.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
+            if (IsPaintPowerLines)
+            {
+                //здесь отрисовка силовых линий
+            }
         }
 
         private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
@@ -53,7 +45,13 @@ namespace Distribution_electrostatic_potential
             float D = pictureBox_equipotential_lines.Width;
             float R = D / 2;
             g.TranslateTransform(R * 0.05f, R * 0.05f);
-            DrawRepositoryForEquipotentialLines.DrawGrid(g,R*0.95f,Convert.ToSingle(textBox_r.Text));
+            var potentialsOnLayer = MathRepository.GetPotentialsLayer(trackBar_edit_depth_z.Value);
+            if (potentialsOnLayer is null)//если еще расчетов не было
+            {
+                DrawRepositoryForEquipotentialLines.DrawGrid(g, R * 0.95f, Convert.ToSingle(textBox_r.Text));
+            }
+            else//иначе рисуем изолинии
+                DrawRepositoryForEquipotentialLines.DrawIsoLine(g, R * 0.95f, Convert.ToSingle(textBox_r.Text), potentialsOnLayer);
             g.ResetTransform();
         }
         private void Recalculate()
@@ -62,24 +60,24 @@ namespace Distribution_electrostatic_potential
             MathRepository.Culculation(Convert.ToDouble(textBox_h.Text),
                 Convert.ToDouble(textBox_r.Text),
                 Convert.ToDouble(textBox_q.Text),
-                trackBar_depth.Value/100f);
-            pictureBox_system.Invalidate();
+                trackBar_depth.Value / 100f,
+                Convert.ToInt32(textBox_n_z.Text),
+                Convert.ToInt32(textBox_n_r.Text));
+        }
+
+        private void trackBar_edit_depth_z_Scroll(object sender, EventArgs e)
+        {
+            label_depth_z.Text = $"z: {Math.Round(Convert.ToDouble(textBox_h.Text) * trackBar_edit_depth_z.Value / trackBar_edit_depth_z.Maximum, 2)} м.";
             pictureBox_equipotential_lines.Invalidate();
         }
 
-        private void textBox_h_TextChanged(object sender, EventArgs e)
+        private void button_culc_Click(object sender, EventArgs e)
         {
             Recalculate();
-        }
-
-        private void textBox_r_TextChanged(object sender, EventArgs e)
-        {
-            Recalculate();
-        }
-
-        private void textBox_q_TextChanged(object sender, EventArgs e)
-        {
-            Recalculate();
+            trackBar_edit_depth_z.Maximum = Convert.ToInt32(textBox_n_z.Text);
+            IsPaintPowerLines = true;
+            pictureBox_system.Invalidate();
+            pictureBox_equipotential_lines.Invalidate();
         }
     }
 }
