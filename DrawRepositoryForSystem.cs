@@ -76,5 +76,25 @@ namespace Distribution_electrostatic_potential
             }
            
         }
+        //получаем массив координат точек(x->r,y->z) одной изолинии в реальных координатах
+        // каждую точку надо перевести в мировую координату в со стаканом и отрисовать
+        // здесь СК уже находится в верхней точки стакана
+        public static void DrawIsoLine(Graphics graphics, List<KeyValuePair<PointF,PointF>> points_isoline,float r_real,float r_world, float h_real, float h_world)
+        {
+            Func<PointF, PointF> RealToWorld = delegate (PointF pointInReal)
+            {
+                return  new PointF(pointInReal.X/r_real*r_world, pointInReal.Y / h_real * h_world);
+            };
+            using (Pen penForIsoLine = new Pen(Color.DarkOrange, 1.0f))
+            {
+                //соединяем точки изолинии
+                for (int i = 0; i < points_isoline.Count; i++)
+                {
+                    PointF last = RealToWorld(points_isoline[i].Key);
+                    PointF current= RealToWorld(points_isoline[i].Value);
+                    graphics.DrawLine(penForIsoLine, last, current);
+                }
+            }
+        }
     }
 }

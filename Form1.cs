@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace Distribution_electrostatic_potential
 {
     public partial class Form1 : Form
@@ -9,8 +11,8 @@ namespace Distribution_electrostatic_potential
             textBox_h.Text = "2,0";
             textBox_r.Text = "1,0";
             textBox_q.Text = "1,0";
-            textBox_n_z.Text = "300";
-            textBox_n_r.Text = "50";
+            textBox_n_z.Text = "100";
+            textBox_n_r.Text = "25";
             trackBar_depth.Value = 50;
             trackBar_depth_Scroll(null, null);
         }
@@ -27,10 +29,36 @@ namespace Distribution_electrostatic_potential
             g.Clear(Color.White);
             //отрисовка системы= стакан+земля+стержень
             DrawRepositoryForSystem.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
+            g.ResetTransform();//сброс настроек для системы координат
             //если включена отрисовка изолиний -рисуем
             if (checkBox_isoLinnes.Checked)
-            { 
-                //тут не сразу рисуем, а сначала проверка - был ли хоть один расчет 
+            {
+                //тут не сразу рисуем, а сначала проверка - есть ли что рисовать
+                var isolines=MathRepository.GetListIsoLines(
+                    out bool IsReady,
+                    Convert.ToDouble(textBox_h.Text),
+                Convert.ToDouble(textBox_r.Text),
+                Convert.ToInt32(textBox_n_z.Text),
+                Convert.ToInt32(textBox_n_r.Text));
+                if (IsReady)
+                {
+                    //сдвигаем систему координат наверх стакана по середине
+                    g.TranslateTransform(pictureBox_system.Width * 0.5f, pictureBox_system.Height * 0.2f);
+                    //перебираем изолинии
+                    foreach (var isoline in isolines)
+                    {
+                        if (isoline.Count == 0)
+                            continue;
+                        //рисуем изолинию
+                        DrawRepositoryForSystem.DrawIsoLine(g,
+                            isoline,
+                            Convert.ToSingle(textBox_r.Text),
+                            pictureBox_system.Width * 0.7f/2,
+                            Convert.ToSingle(textBox_h.Text),
+                            pictureBox_system.Height * 0.7f);
+                    }
+                    g.ResetTransform();
+                }
             }
             //если включена отрисовка силовых линий -рисуем
             if (checkBox_power_lines.Checked)
