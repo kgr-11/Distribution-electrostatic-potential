@@ -2,7 +2,6 @@ namespace Distribution_electrostatic_potential
 {
     public partial class Form1 : Form
     {
-        bool IsPaintPowerLines;
         public Form1()
         {
             InitializeComponent();
@@ -13,15 +12,11 @@ namespace Distribution_electrostatic_potential
             textBox_n_z.Text = "300";
             textBox_n_r.Text = "50";
             trackBar_depth.Value = 50;
-            trackBar_edit_depth_z.Value = 15;
-            IsPaintPowerLines = false;
             trackBar_depth_Scroll(null, null);
-            trackBar_edit_depth_z_Scroll(null, null);
         }
         private void trackBar_depth_Scroll(object sender, EventArgs e)
         {
             label_persantage.Text = trackBar_depth.Value.ToString() + "%";
-            IsPaintPowerLines = false;
             pictureBox_system.Invalidate();
         }
 
@@ -30,14 +25,21 @@ namespace Distribution_electrostatic_potential
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.Clear(Color.White);
+            //отрисовка системы= стакан+земля+стержень
             DrawRepositoryForSystem.DrawSystem(g, trackBar_depth.Value / 100f, pictureBox_system.Width, pictureBox_system.Height);
-            if (IsPaintPowerLines)
+            //если включена отрисовка изолиний -рисуем
+            if (checkBox_isoLinnes.Checked)
+            { 
+                //тут не сразу рисуем, а сначала проверка - был ли хоть один расчет 
+            }
+            //если включена отрисовка силовых линий -рисуем
+            if (checkBox_power_lines.Checked)
             {
-                //здесь отрисовка силовых линий
+                //тут не сразу рисуем, а сначала проверка - был ли хоть один расчет 
             }
         }
 
-        private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
+        /*private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -53,7 +55,7 @@ namespace Distribution_electrostatic_potential
             else//иначе рисуем изолинии
                 DrawRepositoryForEquipotentialLines.DrawIsoLine(g, R * 0.95f, Convert.ToSingle(textBox_r.Text), potentialsOnLayer);
             g.ResetTransform();
-        }
+        }*/
         private void Recalculate()
         {
             //пересчитай и отрисуй новые картинки
@@ -65,19 +67,26 @@ namespace Distribution_electrostatic_potential
                 Convert.ToInt32(textBox_n_r.Text));
         }
 
-        private void trackBar_edit_depth_z_Scroll(object sender, EventArgs e)
-        {
-            label_depth_z.Text = $"z: {Math.Round(Convert.ToDouble(textBox_h.Text) * trackBar_edit_depth_z.Value / trackBar_edit_depth_z.Maximum, 2)} м.";
-            pictureBox_equipotential_lines.Invalidate();
-        }
-
         private void button_culc_Click(object sender, EventArgs e)
         {
+            //замораживаем чек-боксы
+            checkBox_isoLinnes.Enabled = false;
+            checkBox_power_lines.Enabled = false;
             Recalculate();
-            trackBar_edit_depth_z.Maximum = Convert.ToInt32(textBox_n_z.Text);
-            IsPaintPowerLines = true;
+            //размораживаем чек-боксы
+            checkBox_isoLinnes.Enabled = true;
+            checkBox_power_lines.Enabled = true;
             pictureBox_system.Invalidate();
-            pictureBox_equipotential_lines.Invalidate();
+        }
+
+        private void checkBox_isoLinnes_CheckedChanged(object sender, EventArgs e)
+        {
+            pictureBox_system.Invalidate();
+        }
+
+        private void checkBox_power_lines_CheckedChanged(object sender, EventArgs e)
+        {
+            pictureBox_system.Invalidate();
         }
     }
 }
