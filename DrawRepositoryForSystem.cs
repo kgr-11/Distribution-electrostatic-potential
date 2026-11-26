@@ -96,5 +96,23 @@ namespace Distribution_electrostatic_potential
                 }
             }
         }
+        public static void DrawPoweLine(Graphics graphics, List<PointF> power_line, float r_real, float r_world, float h_real, float h_world)
+        {
+            Func<PointF, PointF> RealToWorld = delegate (PointF pointInReal)
+            {
+                return new PointF(pointInReal.X / r_real * r_world, pointInReal.Y / h_real * h_world);
+            };
+            using (Pen penForPowerLine = new Pen(Color.DarkGreen, 2.0f))
+            {
+                //соединяем точки силовой линии
+                PointF last = RealToWorld(power_line[0]);
+                for (int i = 1; i < power_line.Count; i++)
+                {
+                    PointF current = RealToWorld(power_line[i]);
+                    graphics.DrawLine(penForPowerLine, last, current);
+                    last= current;
+                }
+            }
+        }
     }
 }

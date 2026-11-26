@@ -298,6 +298,20 @@ namespace Distribution_electrostatic_potential
                 return Isolines;
             }
         }
+        public static List<List<PointF>>? GetListPowerLines(out bool IsReady, double H, double R, int countStep_z, int countStep_r)
+        {
+            if (potentialsOfLayer is null)
+            {
+                IsReady = false;
+                return null;
+            }
+            else
+            {
+                IsReady = true;
+                List<List<PointF>> power_lines = new List<List<PointF>>();
+                return power_lines;
+            }
+        }
 
     }
 }

@@ -50,7 +50,8 @@ namespace Distribution_electrostatic_potential
                         if (isoline.Count == 0)
                             continue;
                         //рисуем изолинию
-                        DrawRepositoryForSystem.DrawIsoLine(g,
+                        DrawRepositoryForSystem.DrawIsoLine(
+                            g,
                             isoline,
                             Convert.ToSingle(textBox_r.Text),
                             pictureBox_system.Width * 0.7f/2,
@@ -63,7 +64,33 @@ namespace Distribution_electrostatic_potential
             //если включена отрисовка силовых линий -рисуем
             if (checkBox_power_lines.Checked)
             {
-                //тут не сразу рисуем, а сначала проверка - был ли хоть один расчет 
+                //тут не сразу рисуем, а сначала проверка - есть ли что рисовать
+                var power_lines = MathRepository.GetListPowerLines(
+                    out bool IsReady,
+                    Convert.ToDouble(textBox_h.Text),
+                Convert.ToDouble(textBox_r.Text),
+                Convert.ToInt32(textBox_n_z.Text),
+                Convert.ToInt32(textBox_n_r.Text));
+                if (IsReady)
+                {
+                    //сдвигаем систему координат наверх стакана по середине
+                    g.TranslateTransform(pictureBox_system.Width * 0.5f, pictureBox_system.Height * 0.2f);
+                    //перебираем изолинии
+                    foreach (var power_line in power_lines)
+                    {
+                        if (power_line.Count == 0)
+                            continue;
+                        //рисуем изолинию
+                        DrawRepositoryForSystem.DrawPoweLine(
+                            g,
+                            power_line,
+                            Convert.ToSingle(textBox_r.Text),
+                            pictureBox_system.Width * 0.7f / 2,
+                            Convert.ToSingle(textBox_h.Text),
+                            pictureBox_system.Height * 0.7f);
+                    }
+                    g.ResetTransform();
+                }
             }
         }
 
