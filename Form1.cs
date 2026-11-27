@@ -13,11 +13,15 @@ namespace Distribution_electrostatic_potential
             textBox_q.Text = "1,0";
             textBox_n_z.Text = "100";
             textBox_n_r.Text = "25";
-            trackBar_depth.Value = 50;
+            trackBar_depth.Value = 60;
             trackBar_depth_Scroll(null, null);
         }
         private void trackBar_depth_Scroll(object sender, EventArgs e)
         {
+            checkBox_isoLinnes.Checked = false;
+            checkBox_power_lines.Checked = false;
+            checkBox_isoLinnes.Enabled = false;
+            checkBox_power_lines.Enabled = false;
             label_persantage.Text = trackBar_depth.Value.ToString() + "%";
             pictureBox_system.Invalidate();
         }
@@ -68,6 +72,7 @@ namespace Distribution_electrostatic_potential
                 var power_lines = MathRepository.GetListPowerLines(
                     out bool IsReady,
                     Convert.ToDouble(textBox_h.Text),
+                    trackBar_depth.Value / 100f,
                 Convert.ToDouble(textBox_r.Text),
                 Convert.ToInt32(textBox_n_z.Text),
                 Convert.ToInt32(textBox_n_r.Text));
@@ -93,24 +98,6 @@ namespace Distribution_electrostatic_potential
                 }
             }
         }
-
-        /*private void pictureBox_equipotential_lines_Paint(object sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            g.Clear(Color.White);
-            float D = pictureBox_equipotential_lines.Width;
-            float R = D / 2;
-            g.TranslateTransform(R * 0.05f, R * 0.05f);
-            var potentialsOnLayer = MathRepository.GetPotentialsLayer(trackBar_edit_depth_z.Value);
-            if (potentialsOnLayer is null)//если еще расчетов не было
-            {
-                DrawRepositoryForEquipotentialLines.DrawGrid(g, R * 0.95f, Convert.ToSingle(textBox_r.Text));
-            }
-            else//иначе рисуем изолинии
-                DrawRepositoryForEquipotentialLines.DrawIsoLine(g, R * 0.95f, Convert.ToSingle(textBox_r.Text), potentialsOnLayer);
-            g.ResetTransform();
-        }*/
         private void Recalculate()
         {
             //пересчитай и отрисуй новые картинки
