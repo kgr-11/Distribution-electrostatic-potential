@@ -42,11 +42,6 @@ namespace Distribution_electrostatic_potential
                 lvls.Add((potentialsOfLayer[1, j] + potentialsOfLayer[1, j + 1]) / 2);
                 
             }
-            /*for (int j = 0; j < potentialsOfLayer.GetLength(1) / 2; j++)
-            {
-                lvls.Add((potentialsOfLayer[potentialsOfLayer.GetLength(0)-2, j] + potentialsOfLayer[potentialsOfLayer.GetLength(0) - 2, j + 1]) / 2);
-
-            }*/
             Console.WriteLine("Сделали распределение по слоям");
         }
         static void Search_Coefficients_SLAE(double H, double R, double Q, double fractionKernelInCup, out double[,] A, out double[] b, int countStep_z, int countStep_r)
@@ -80,7 +75,7 @@ namespace Distribution_electrostatic_potential
                         b[k] = 0 ;
                         if (i * dz <= H * fractionKernelInCup)
                         {
-                            b[k] = lambda / (8.85e-12 * dr * dz);
+                            b[k] = lambda / (8.85e-12 );
                         }
                     }
                     else if (i == 0)//чисто сверху
@@ -101,7 +96,7 @@ namespace Distribution_electrostatic_potential
                         b[k] = 0;
                         if (i * dz <= H * fractionKernelInCup)
                         {
-                            b[k] = lambda / (8.85e-12* dr * dz);
+                            b[k] = lambda / (8.85e-12);
                         }
                     }
                     else//внутренние узлы
